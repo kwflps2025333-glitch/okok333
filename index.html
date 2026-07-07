@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💡 智學星空 | 互動數位學習傳送門</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+        .progress-bar-glow {
+            box-shadow: 0 0 8px rgba(14, 165, 233, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col pb-12">
+
+    <!-- 頂部導航與標題 -->
+    <header class="bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 text-white shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.1),transparent)] pointer-events-none"></div>
+        <div class="max-w-6xl mx-auto px-4 py-8 md:py-12 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/20 text-white mb-3 backdrop-blur-sm">
+                        ✨ 智慧化數位輔助教學
+                    </span>
+                    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">💡 智學星空</h1>
+                    <p class="mt-2 text-blue-100 text-sm md:text-base max-w-xl">
+                        歡迎來到您的專屬學習傳送門！點擊下方對應科目卡片即可開啟線上互動遊戲與 AI 測驗，讓我們一起在玩樂中學習吧！
+                    </p>
+                </div>
+                
+                <!-- 即時學習統計 -->
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-inner flex flex-col justify-between w-full md:w-80">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-100">學習任務進度</span>
+                        <span id="progress-text" class="text-sm font-extrabold bg-white text-indigo-600 px-2.5 py-0.5 rounded-full">0%</span>
+                    </div>
+                    <!-- 進度條 -->
+                    <div class="w-full bg-white/20 rounded-full h-3 mb-4 overflow-hidden">
+                        <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full w-0 transition-all duration-500 progress-bar-glow"></div>
+                    </div>
+                    <!-- 統計數據 -->
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="border-r border-white/10">
+                            <span class="block text-lg font-bold" id="stat-total">3</span>
+                            <span class="text-blue-200">總任務</span>
+                        </div>
+                        <div class="border-r border-white/10">
+                            <span class="block text-lg font-bold text-emerald-300" id="stat-completed">0</span>
+                            <span class="text-blue-200">已完成</span>
+                        </div>
+                        <div>
+                            <span class="block text-lg font-bold text-amber-300" id="stat-favorites">0</span>
+                            <span class="text-blue-200">我的最愛</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主體內容區 -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+        
+        <!-- 搜尋與篩選列 -->
+        <section class="bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-slate-100 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <!-- 科目切換 Tabs -->
+            <div class="flex flex-wrap gap-2" id="filter-tabs">
+                <button onclick="filterCategory('all')" id="tab-all" class="px-4 py-2 rounded-xl text-sm font-bold transition-all bg-brand-500 text-white shadow-md shadow-brand-100">
+                    🌐 全部項目
+                </button>
+                <button onclick="filterCategory('chinese')" id="tab-chinese" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all flex items-center gap-1">
+                    📚 國語文領域
+                </button>
+                <button onclick="filterCategory('tech')" id="tab-tech" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all flex items-center gap-1">
+                    🤖 科技與 AI 領域
+                </button>
+                <button onclick="filterCategory('favorites')" id="tab-favorites" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all flex items-center gap-1">
+                    ⭐ 我的收藏
+                </button>
+            </div>
+
+            <!-- 搜尋與操作 -->
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <div class="relative flex-grow md:w-64">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="搜尋單元名稱或關鍵字..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm transition-all">
+                </div>
+                <!-- 新增自訂資源按鈕 -->
+                <button onclick="toggleModal(true)" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition-all shadow-md shadow-emerald-100 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span>新增資源</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 學習資源列表區 (卡片式) -->
+        <section id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 這裡將透過 JS 動態生成學習卡片 -->
+        </section>
+
+        <!-- 無相符項目時的顯示畫面 -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-16 text-center">
+            <div class="bg-slate-100 p-4 rounded-full text-slate-400 mb-4">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-700">找不到符合條件的資源</h3>
+            <p class="text-slate-400 text-sm mt-1">請嘗試修改搜尋關鍵字，或是切換不同的分類頁籤！</p>
+        </div>
+    </main>
+
+    <!-- 頁尾宣告 -->
+    <footer class="mt-auto border-t border-slate-200 py-6 bg-white">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+            <p>© 2026 智學星空數位學習傳送門. Designed for interactive classroom environments.</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-brand-500 transition-colors">使用指南</a>
+                <a href="#" class="hover:text-brand-500 transition-colors">系統說明</a>
+                <button onclick="resetToDefault()" class="hover:text-red-500 transition-colors">恢復預設卡片</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 新增資源的 Modal 彈出視窗 -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 transform transition-all duration-300 scale-95 opacity-0" id="modal-box">
+            <!-- 標題 -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-500 p-5 text-white flex justify-between items-center">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    新增數位學習卡片
+                </h3>
+                <button onclick="toggleModal(false)" class="text-white/80 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- 表單內容 -->
+            <form id="resource-form" onsubmit="saveCustomResource(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">資源分類</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-center py-2 border rounded-xl cursor-pointer text-xs font-semibold hover:bg-slate-50 transition-all border-slate-200" id="label-cat-chinese">
+                            <input type="radio" name="res-category" value="chinese" required class="sr-only" onclick="updateRadioStyle('chinese')">
+                            📚 國語文領域
+                        </label>
+                        <label class="flex items-center justify-center py-2 border rounded-xl cursor-pointer text-xs font-semibold hover:bg-slate-50 transition-all border-slate-200" id="label-cat-tech">
+                            <input type="radio" name="res-category" value="tech" required class="sr-only" onclick="updateRadioStyle('tech')">
+                            🤖 科技與 AI
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">單元名稱 *</label>
+                    <input type="text" id="res-title" required placeholder="例如：第二課生字認讀" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">連結 URL *</label>
+                    <input type="url" id="res-url" required placeholder="https://..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">單元說明 / 描述</label>
+                    <textarea id="res-desc" rows="2" placeholder="簡短描述這個單元的學習目標或活動指引..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">預估時間 (分鐘)</label>
+                        <input type="number" id="res-time" value="15" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">難易度</label>
+                        <select id="res-diff" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none bg-white">
+                            <option value="★☆☆">★☆☆ (容易)</option>
+                            <option value="★★☆" selected>★★☆ (中等)</option>
+                            <option value="★★★">★★★ (具挑戰性)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 按鈕區 -->
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="toggleModal(false)" class="px-4 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-100 rounded-xl transition-all">
+                        取消
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-emerald-500 hover:bg-emerald-600 rounded-xl transition-all shadow-md shadow-emerald-100">
+                        建立卡片
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 訊息提示框 (代替 Alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl z-50 text-sm font-semibold flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <span id="toast-message">操作成功！</span>
+    </div>
+
+    <!-- JavaScript 邏輯控制 -->
+    <script>
+        // 預設三大基礎資源 (對應上傳截圖內含連結)
+        const DEFAULT_RESOURCES = [
+            {
+                id: "def-1",
+                title: "句子重組練習",
+                url: "https://share.gemini.google/Ue6wLPRNPCvs",
+                desc: "藉由移動與拼湊混亂的語詞卡，重新排列成通順流暢的完整句子，建立良好的邏輯與句子結構基礎。",
+                category: "chinese",
+                time: "10-15",
+                difficulty: "★★☆",
+                isDefault: true
+            },
+            {
+                id: "def-2",
+                title: "第一課語詞填空測驗",
+                url: "https://share.gemini.google/47zJ3UynPCYt",
+                desc: "針對第一課所學的新詞彙進行深入理解，透過脈絡填空快速進行自我檢測，提升生字詞應用的準確性。",
+                category: "chinese",
+                time: "5-10",
+                difficulty: "★☆☆",
+                isDefault: true
+            },
+            {
+                id: "def-3",
+                title: "AI 即時生圖挑戰與測驗",
+                url: "https://share.gemini.google/gf7KLJ4aSh58",
+                desc: "超好玩的科技互動體驗！引導學生利用文字敘述（Prompt）與 AI 工具進行腦力激盪，學習下達關鍵字精準創作影像。",
+                category: "tech",
+                time: "15-20",
+                difficulty: "★★★",
+                isDefault: true
+            }
+        ];
+
+        // 核心狀態管理
+        let resources = [];
+        let completedIds = [];
+        let favoriteIds = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderResources();
+            updateStats();
+        });
+
+        // 讀取 LocalStorage 快取
+        function loadFromStorage() {
+            const cachedRes = localStorage.getItem('elearning_custom_resources');
+            if (cachedRes) {
+                resources = [...DEFAULT_RESOURCES, ...JSON.parse(cachedRes)];
+            } else {
+                resources = [...DEFAULT_RESOURCES];
+            }
+
+            completedIds = JSON.parse(localStorage.getItem('elearning_completed_ids')) || [];
+            favoriteIds = JSON.parse(localStorage.getItem('elearning_favorite_ids')) || [];
+        }
+
+        // 寫入 LocalStorage
+        function saveToStorage() {
+            const customOnly = resources.filter(r => !r.isDefault);
+            localStorage.setItem('elearning_custom_resources', JSON.stringify(customOnly));
+            localStorage.setItem('elearning_completed_ids', JSON.stringify(completedIds));
+            localStorage.setItem('elearning_favorite_ids', JSON.stringify(favoriteIds));
+        }
+
+        // 渲染卡片清單
+        function renderResources() {
+            const grid = document.getElementById('resources-grid');
+            const emptyState = document.getElementById('empty-state');
+            grid.innerHTML = '';
+
+            // 依條件過濾
+            let filtered = resources.filter(res => {
+                // 1. 科目頁籤過濾
+                if (currentFilter === 'chinese' && res.category !== 'chinese') return false;
+                if (currentFilter === 'tech' && res.category !== 'tech') return false;
+                if (currentFilter === 'favorites' && !favoriteIds.includes(res.id)) return false;
+
+                // 2. 搜尋語句過濾
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    const titleMatch = res.title.toLowerCase().includes(q);
+                    const descMatch = res.desc.toLowerCase().includes(q);
+                    const categoryName = (res.category === 'chinese' ? '國語' : '科技').includes(q);
+                    if (!titleMatch && !descMatch && !categoryName) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            } else {
+                grid.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+            }
+
+            // 生成卡片 HTML
+            filtered.forEach(res => {
+                const isCompleted = completedIds.includes(res.id);
+                const isFavorite = favoriteIds.includes(res.id);
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-3xl border transition-all duration-300 relative flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 ${
+                    isCompleted ? 'border-emerald-200 bg-emerald-50/10' : 'border-slate-100'
+                }`;
+
+                // 分類圖案與配色
+                const isChinese = res.category === 'chinese';
+                const tagColorClass = isChinese ? 'bg-sky-100 text-sky-700' : 'bg-indigo-100 text-indigo-700';
+                const tagLabel = isChinese ? '📚 國語文' : '🤖 科技與 AI';
+
+                card.innerHTML = `
+                    <!-- 卡片頂部裝飾條 (完成後會亮綠燈) -->
+                    <div class="h-1.5 w-full ${isCompleted ? 'bg-emerald-500' : (isChinese ? 'bg-sky-400' : 'bg-indigo-400')}"></div>
+                    
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <!-- 分類與最愛按鈕 -->
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${tagColorClass}">
+                                    ${tagLabel}
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <!-- 最愛 -->
+                                    <button onclick="toggleFavorite('${res.id}')" class="text-slate-300 hover:text-amber-400 transition-colors focus:outline-none" title="加入我的最愛">
+                                        <svg class="w-6 h-6 ${isFavorite ? 'fill-amber-400 text-amber-400' : 'fill-transparent'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.36 1.252.583 1.833l-3.978 2.892a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.978-2.892a1 1 0 00-1.17 0l-3.978 2.892c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118L2.98 11.127c-.777-.58-.378-1.833.582-1.833h4.907a1 1 0 00.95-.69L11.049 2.927z"></path>
+                                        </svg>
+                                    </button>
+                                    <!-- 自訂資源刪除鈕 -->
+                                    ${!res.isDefault ? `
+                                    <button onclick="deleteResource('${res.id}')" class="text-slate-300 hover:text-red-500 transition-colors focus:outline-none" title="刪除資源">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- 標題 -->
+                            <h4 class="text-lg font-bold text-slate-800 leading-snug mb-2 flex items-center gap-1.5 ${isCompleted ? 'line-through text-slate-400' : ''}">
+                                ${res.title}
+                                ${isCompleted ? '<span class="text-emerald-500 text-xs font-bold bg-emerald-100 px-1.5 py-0.5 rounded-md">已完成</span>' : ''}
+                            </h4>
+
+                            <!-- 敘述 -->
+                            <p class="text-slate-500 text-xs leading-relaxed mb-4 line-clamp-3">
+                                ${res.desc || '暫無本單元的詳細說明，直接點擊下方按鈕即可開始自主學習之旅！'}
+                            </p>
+                        </div>
+
+                        <!-- 卡片底部輔助資訊 -->
+                        <div>
+                            <div class="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 mb-4 text-xs text-slate-400">
+                                <div class="flex items-center gap-1">
+                                    ⏱️ 預估 ${res.time} 分鐘
+                                </div>
+                                <div class="flex items-center justify-end gap-1 font-medium text-slate-500">
+                                    難度：<span class="text-amber-500 font-bold">${res.difficulty}</span>
+                                </div>
+                            </div>
+
+                            <!-- 主要按鈕 -->
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleComplete('${res.id}')" class="flex items-center justify-center h-10 w-10 shrink-0 border rounded-xl hover:bg-slate-50 transition-all focus:outline-none ${
+                                    isCompleted ? 'border-emerald-500 text-emerald-500 bg-emerald-50' : 'border-slate-200 text-slate-400 hover:border-slate-300'
+                                }" title="${isCompleted ? '標記為未完成' : '標記為已完成'}">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </button>
+
+                                <a href="${res.url}" target="_blank" class="flex-grow flex items-center justify-center gap-1.5 h-10 rounded-xl font-bold text-xs text-white transition-all shadow-md focus:outline-none ${
+                                    isCompleted 
+                                    ? 'bg-slate-400 hover:bg-slate-500 shadow-slate-100' 
+                                    : (isChinese ? 'bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 shadow-sky-100' : 'bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 shadow-indigo-100')
+                                }">
+                                    <span>開啟學習網頁</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // 切換科目標籤
+        function filterCategory(cat) {
+            currentFilter = cat;
+            
+            // 更新頁籤樣式
+            const tabs = ['all', 'chinese', 'tech', 'favorites'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === cat) {
+                    btn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-brand-500 text-white shadow-md shadow-brand-100 transition-all";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all flex items-center gap-1";
+                }
+            });
+
+            renderResources();
+        }
+
+        // 搜尋處理
+        function handleSearch() {
+            searchQuery = document.getElementById('search-input').value;
+            renderResources();
+        }
+
+        // 完成狀態切換
+        function toggleComplete(id) {
+            const index = completedIds.indexOf(id);
+            if (index === -1) {
+                completedIds.push(id);
+                showToast("🎉 太棒了！完成了此項學習資源");
+            } else {
+                completedIds.splice(index, 1);
+            }
+            saveToStorage();
+            updateStats();
+            renderResources();
+        }
+
+        // 我的最愛切換
+        function toggleFavorite(id) {
+            const index = favoriteIds.indexOf(id);
+            if (index === -1) {
+                favoriteIds.push(id);
+                showToast("⭐ 已收藏此學習單元");
+            } else {
+                favoriteIds.splice(index, 1);
+            }
+            saveToStorage();
+            updateStats();
+            renderResources();
+        }
+
+        // 更新統計數據與進度條
+        function updateStats() {
+            const total = resources.length;
+            const completed = completedIds.filter(id => resources.some(r => r.id === id)).length;
+            const favorites = favoriteIds.filter(id => resources.some(r => r.id === id)).length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-favorites').textContent = favorites;
+
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progress-text').textContent = `${percentage}%`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        // 刪除自訂資源
+        function deleteResource(id) {
+            if (confirm("確定要刪除這張學習卡片嗎？此操作無法還原。")) {
+                resources = resources.filter(r => r.id !== id);
+                
+                // 清理相關完成/最愛狀態
+                completedIds = completedIds.filter(i => i !== id);
+                favoriteIds = favoriteIds.filter(i => i !== id);
+
+                saveToStorage();
+                updateStats();
+                renderResources();
+                showToast("🗑️ 卡片已成功移除");
+            }
+        }
+
+        // 動態開啟/關閉新增 Modal
+        function toggleModal(open) {
+            const modal = document.getElementById('add-modal');
+            const box = document.getElementById('modal-box');
+            
+            if (open) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 50);
+            } else {
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    document.getElementById('resource-form').reset();
+                    updateRadioStyle('');
+                }, 150);
+            }
+        }
+
+        // 輔助更新新增彈出視窗中的類別選取樣式
+        function updateRadioStyle(activeCat) {
+            const chineseBtn = document.getElementById('label-cat-chinese');
+            const techBtn = document.getElementById('label-cat-tech');
+
+            if (activeCat === 'chinese') {
+                chineseBtn.className = "flex items-center justify-center py-2 border-2 rounded-xl cursor-pointer text-xs font-bold transition-all border-sky-400 bg-sky-50 text-sky-700";
+                techBtn.className = "flex items-center justify-center py-2 border rounded-xl cursor-pointer text-xs font-semibold hover:bg-slate-50 transition-all border-slate-200 text-slate-500";
+            } else if (activeCat === 'tech') {
+                chineseBtn.className = "flex items-center justify-center py-2 border rounded-xl cursor-pointer text-xs font-semibold hover:bg-slate-50 transition-all border-slate-200 text-slate-500";
+                techBtn.className = "flex items-center justify-center py-2 border-2 rounded-xl cursor-pointer text-xs font-bold transition-all border-indigo-400 bg-indigo-50 text-indigo-700";
+            } else {
+                chineseBtn.className = "flex items-center justify-center py-2 border rounded-xl cursor-pointer text-xs font-semibold hover:bg-slate-50 transition-all border-slate-200 text-slate-500";
+                techBtn.className = "flex items-center justify-center py-2 border rounded-xl cursor-pointer text-xs font-semibold hover:bg-slate-50 transition-all border-slate-200 text-slate-500";
+            }
+        }
+
+        // 儲存自訂學習資源
+        function saveCustomResource(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('res-title').value;
+            const url = document.getElementById('res-url').value;
+            const desc = document.getElementById('res-desc').value;
+            const category = document.querySelector('input[name="res-category"]:checked').value;
+            const time = document.getElementById('res-time').value || "15";
+            const difficulty = document.getElementById('res-diff').value;
+
+            const newResource = {
+                id: 'custom-' + Date.now(),
+                title,
+                url,
+                desc,
+                category,
+                time,
+                difficulty,
+                isDefault: false
+            };
+
+            resources.push(newResource);
+            saveToStorage();
+            updateStats();
+            renderResources();
+            toggleModal(false);
+            showToast("✅ 學習卡片新增成功！");
+        }
+
+        // 一鍵恢復初始設定 (清除快取)
+        function resetToDefault() {
+            if (confirm("這會清除所有自訂卡片與進度紀錄，恢復至預設狀態。確定要繼續嗎？")) {
+                localStorage.removeItem('elearning_custom_resources');
+                localStorage.removeItem('elearning_completed_ids');
+                localStorage.removeItem('elearning_favorite_ids');
+                loadFromStorage();
+                updateStats();
+                renderResources();
+                showToast("🔄 已成功還原為預設教材");
+            }
+        }
+
+        // 秀出 Toast 提示框
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
